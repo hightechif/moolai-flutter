@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -22,13 +23,24 @@ class _MainScreenState extends State<MainScreen> {
   String _currentTime = '';
   Position? _currentPosition;
   bool _isLocationLoading = false;
+  Timer? _clockTimer;
 
   @override
   void initState() {
     super.initState();
     _loadUserData();
     _updateCurrentTime();
+    _clockTimer = Timer.periodic(
+      Duration(seconds: 1),
+      (_) => _updateCurrentTime(),
+    );
     _checkLocationPermission();
+  }
+
+  @override
+  void dispose() {
+    _clockTimer?.cancel();
+    super.dispose();
   }
 
   void _loadUserData() async {
@@ -46,7 +58,6 @@ class _MainScreenState extends State<MainScreen> {
         'dd MMM yyyy - HH:mm:ss',
       ).format(DateTime.now());
     });
-    Future.delayed(Duration(seconds: 1), _updateCurrentTime);
   }
 
   Future<void> _checkLocationPermission() async {
